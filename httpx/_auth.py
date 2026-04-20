@@ -361,10 +361,8 @@ class DigestAuth(Auth):
         return hashlib.sha1(s).hexdigest()[:16].encode()
 
     def _get_header_value(self, header_fields: dict[str, bytes]) -> str:
-        # Per RFC 7616, qop, nc, and userhash are unquoted token values.
-        # Algorithm is also included as a quoted string for consistency
-        # with other string-valued directives per RFC 7616 Section 3.4.
-        NON_QUOTED_FIELDS = ("qop", "nc", "userhash")
+        # Per RFC 7616, qop, nc, algorithm, and userhash are unquoted token values.
+        NON_QUOTED_FIELDS = ("qop", "nc", "algorithm", "userhash")
         QUOTED_TEMPLATE = '{}="{}"'
         NON_QUOTED_TEMPLATE = "{}={}"
 

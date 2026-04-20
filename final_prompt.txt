@@ -1,0 +1,56 @@
+You are an expert software engineer working in a repository to fix a reported issue.
+
+Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+
+## Repository
+- Repo: encode/httpx
+- Local repo: /tmp/bugbash_feature-httpx-digest_auth_rfc7616-api_contract-1ad8ee46_claude-sonnet-4.6_l9_sk7m1/repo  (read & edit files here)
+- Docker container: bugbash-d0ce879f  (test here, repo mounted at /repo)
+
+## Problem Statement
+## Digest authentication broken after recent update
+
+I just upgraded httpx to the latest version and my application that authenticates against a corporate intranet server using Digest auth has completely stopped working. Every request that used to succeed now gets a 401 Unauthorized response back.
+
+I'm using Digest auth with a username/password combo and it's been working fine for months. After the upgrade, the server just rejects every authenticated request. I double-checked my credentials and they're definitely correct — I can log in via the browser with the same username and password.
+
+I tried with both MD5 and SHA-256 servers, same issue on both. The weird thing is the initial 401 challenge/response dance seems to happen (I can see two requests in my logs), but the second request with the actual credentials is still rejected.
+
+I captured the outgoing Authorization header and compared it to what my older version used to send, and something looks different about how the header fields are formatted. The values look kind of... different? Like they have extra characters or something. I'm not an HTTP expert so I'm not sure exactly what changed, but the headers definitely look different from before.
+
+My server is an Apache instance with mod_auth_digest enabled. I wonder if maybe there's some kind of encoding or formatting incompatibility with newer Apache versions? Or maybe a Python version difference? I'm on Python 3.11.
+
+This is a blocker for our deployment — we can't upgrade httpx until this is fixed.
+
+Environment:
+- httpx latest (installed today)
+- Python 3.11.4
+- Ubuntu 22.04
+- Apache 2.4 with mod_auth_digest
+
+## Setup (if needed)
+```bash
+docker exec bugbash-d0ce879f bash -c "cd /repo && pip install -e '.[brotli,zstd]' && pip install pytest pytest-httpbin pytest-trio trustme anyio"
+```
+
+## Testing
+Files are bind-mounted — edits in /tmp/bugbash_feature-httpx-digest_auth_rfc7616-api_contract-1ad8ee46_claude-sonnet-4.6_l9_sk7m1/repo are immediately visible
+in the container. No sync step is needed.
+```bash
+docker exec bugbash-d0ce879f bash -c "cd /repo && python3 -m pytest tests/client/test_auth.py::test_digest_auth[asyncio-MD5-64-32] tests/client/test_auth.py::test_digest_auth[asyncio-MD5-SESS-64-32] tests/client/test_auth.py::test_digest_auth[asyncio-SHA-256-64-64] tests/client/test_auth.py::test_digest_auth[asyncio-SHA-256-SESS-64-64] tests/client/test_auth.py::test_digest_auth[asyncio-SHA-512-64-128] tests/client/test_auth.py::test_digest_auth[asyncio-SHA-512-SESS-64-128] tests/client/test_auth.py::test_digest_auth[asyncio-SHA-64-40] tests/client/test_auth.py::test_digest_auth[asyncio-SHA-SESS-64-40] tests/client/test_auth.py::test_digest_auth[trio-MD5-64-32] tests/client/test_auth.py::test_digest_auth[trio-MD5-SESS-64-32] tests/client/test_auth.py::test_digest_auth[trio-SHA-256-64-64] tests/client/test_auth.py::test_digest_auth[trio-SHA-256-SESS-64-64] tests/client/test_auth.py::test_digest_auth[trio-SHA-512-64-128] tests/client/test_auth.py::test_digest_auth[trio-SHA-512-SESS-64-128] tests/client/test_auth.py::test_digest_auth[trio-SHA-64-40] tests/client/test_auth.py::test_digest_auth[trio-SHA-SESS-64-40] tests/client/test_auth.py::test_digest_auth_no_specified_qop[asyncio] tests/client/test_auth.py::test_digest_auth_no_specified_qop[trio] tests/test_auth.py::test_digest_auth_rfc_7616_md5 tests/test_auth.py::test_digest_auth_rfc_7616_sha_256 tests/test_timeouts.py::test_write_timeout[trio] -xvs"
+```
+
+## Workflow
+1. **Explore**: Read and explore the source code at /tmp/bugbash_feature-httpx-digest_auth_rfc7616-api_contract-1ad8ee46_claude-sonnet-4.6_l9_sk7m1/repo.
+   Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+2. **Root Cause**: Analyze the problem statement to identify the root cause.
+3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-httpx-digest_auth_rfc7616-api_contract-1ad8ee46_claude-sonnet-4.6_l9_sk7m1/repo.
+4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+   docker exec bugbash-d0ce879f bash -c "cd /repo && python3 -m pytest tests/client/test_auth.py::test_digest_auth[asyncio-MD5-64-32] tests/client/test_auth.py::test_digest_auth[asyncio-MD5-SESS-64-32] tests/client/test_auth.py::test_digest_auth[asyncio-SHA-256-64-64] tests/client/test_auth.py::test_digest_auth[asyncio-SHA-256-SESS-64-64] tests/client/test_auth.py::test_digest_auth[asyncio-SHA-512-64-128] tests/client/test_auth.py::test_digest_auth[asyncio-SHA-512-SESS-64-128] tests/client/test_auth.py::test_digest_auth[asyncio-SHA-64-40] tests/client/test_auth.py::test_digest_auth[asyncio-SHA-SESS-64-40] tests/client/test_auth.py::test_digest_auth[trio-MD5-64-32] tests/client/test_auth.py::test_digest_auth[trio-MD5-SESS-64-32] tests/client/test_auth.py::test_digest_auth[trio-SHA-256-64-64] tests/client/test_auth.py::test_digest_auth[trio-SHA-256-SESS-64-64] tests/client/test_auth.py::test_digest_auth[trio-SHA-512-64-128] tests/client/test_auth.py::test_digest_auth[trio-SHA-512-SESS-64-128] tests/client/test_auth.py::test_digest_auth[trio-SHA-64-40] tests/client/test_auth.py::test_digest_auth[trio-SHA-SESS-64-40] tests/client/test_auth.py::test_digest_auth_no_specified_qop[asyncio] tests/client/test_auth.py::test_digest_auth_no_specified_qop[trio] tests/test_auth.py::test_digest_auth_rfc_7616_md5 tests/test_auth.py::test_digest_auth_rfc_7616_sha_256 tests/test_timeouts.py::test_write_timeout[trio] -xvs"
+5. **Iterate** until all tests pass.
+6. **Final Patch**: Run `cd /tmp/bugbash_feature-httpx-digest_auth_rfc7616-api_contract-1ad8ee46_claude-sonnet-4.6_l9_sk7m1/repo && git diff` to output the final patch.
+
+IMPORTANT:
+- Only modify files necessary to fix the bug.
+- Do NOT refactor or change unrelated code.
+- Ensure ALL existing tests still pass.
