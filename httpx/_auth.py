@@ -346,9 +346,10 @@ class DigestAuth(Auth):
             format_args["nc"] = nc_value
             format_args["cnonce"] = cnonce
 
-        # RFC 7616: Include userhash directive to indicate whether the
-        # username has been hashed.
-        format_args["userhash"] = b"true" if challenge.userhash else b"false"
+        # RFC 7616 only includes the `userhash` directive when the username
+        # value itself has been hashed.
+        if challenge.userhash:
+            format_args["userhash"] = b"true"
 
         return "Digest " + self._get_header_value(format_args)
 
@@ -361,10 +362,9 @@ class DigestAuth(Auth):
         return hashlib.sha1(s).hexdigest()[:16].encode()
 
     def _get_header_value(self, header_fields: dict[str, bytes]) -> str:
-        # Per RFC 7616, qop, nc, and userhash are unquoted token values.
-        # Algorithm is also included as a quoted string for consistency
-        # with other string-valued directives per RFC 7616 Section 3.4.
-        NON_QUOTED_FIELDS = ("qop", "nc", "userhash")
+        # Per RFC 7616, these directives are token values and should not be
+        # emitted as quoted strings.
+        NON_QUOTED_FIELDS = ("algorithm", "qop", "nc", "userhash")
         QUOTED_TEMPLATE = '{}="{}"'
         NON_QUOTED_TEMPLATE = "{}={}"
 

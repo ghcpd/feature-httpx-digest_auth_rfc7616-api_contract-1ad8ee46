@@ -35,8 +35,21 @@ class ByteStream(AsyncByteStream, SyncByteStream):
     def __iter__(self) -> Iterator[bytes]:
         yield self._stream
 
-    async def __aiter__(self) -> AsyncIterator[bytes]:
-        yield self._stream
+    def __aiter__(self) -> AsyncIterator[bytes]:
+        return _ByteStreamAsyncIterator(self._stream)
+
+
+class _ByteStreamAsyncIterator:
+    def __init__(self, stream: bytes) -> None:
+        self._stream = stream
+        self._is_stream_consumed = False
+
+    async def __anext__(self) -> bytes:
+        if self._is_stream_consumed:
+            raise StopAsyncIteration
+
+        self._is_stream_consumed = True
+        return self._stream
 
 
 class IteratorByteStream(SyncByteStream):
